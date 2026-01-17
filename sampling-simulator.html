@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sampling Technique Simulator</title>
+    <link rel="stylesheet" href="sampling-style.css">
+    <!-- Pyodide for running Python code in browser -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+</head>
+<body>
+    <!-- Main container for the entire app -->
+    <div class="container">
+        
+        <!-- Header section -->
+        <header class="header">
+            <h1>🎲 Sampling Technique Simulator</h1>
+            <p>Test if your sampling method accurately represents the population!</p>
+        </header>
+
+        <!-- Controls section -->
+        <div class="controls">
+            <div class="control-group">
+                <label for="population-size">Population Size:</label>
+                <input type="number" id="population-size" value="1000" min="1000" max="1000000" step="1000">
+                <span id="population-size-display">1,000</span>
+            </div>
+            
+            <div class="control-group">
+                <label for="red-percentage">Red Balls %:</label>
+                <input type="range" id="red-percentage" min="0" max="100" value="60">
+                <span id="red-percentage-display">60%</span>
+            </div>
+            
+            <div class="control-group">
+                <label for="use-custom-sampling">
+                    <input type="checkbox" id="use-custom-sampling">
+                    🐍 Use Custom Python Sampling Function
+                </label>
+            </div>
+            
+            <div class="control-group">
+                <label for="sample-size">Sample Size:</label>
+                <input type="number" id="sample-size" value="100" min="10" max="10000" step="10">
+                <span id="sample-size-display">100</span>
+            </div>
+            
+            <div class="control-group">
+                <label for="fast-forward">
+                    <input type="checkbox" id="fast-forward">
+                    ⚡ Fast Forward (Skip Animations)
+                </label>
+            </div>
+            
+            <button id="generate-btn" class="btn btn-primary">Generate Population</button>
+            <button id="sample-btn" class="btn btn-sample" disabled>Take Sample</button>
+            <button id="reset-btn" class="btn btn-reset">Reset</button>
+        </div>
+
+        <!-- Python Function Input Section -->
+        <div class="python-section collapsible-section">
+            <div class="section-header" id="python-header">
+                <h2>🐍 Custom Python Sampling Function</h2>
+                <button class="collapse-btn" id="python-collapse-btn" title="Minimize/Maximize">
+                    <span class="collapse-icon">▼</span>
+                </button>
+            </div>
+            <div class="section-content" id="python-content">
+                <div class="python-info">
+                    <p>Define your own sampling function in Python. Your function should:</p>
+                    <ul>
+                        <li>Take parameters: <code>population_size</code>, <code>red_count</code>, <code>black_count</code>, <code>sample_size</code></li>
+                        <li>Return a list of sampled indices: <code>[0, 5, 12, ...]</code> (indices from 0 to population_size-1)</li>
+                        <li>Use <code>random</code> module for randomness</li>
+                    </ul>
+                    <p><strong>Example:</strong> Random sampling, Stratified sampling, Systematic sampling, etc.</p>
+                </div>
+                <textarea id="python-code" class="python-editor" placeholder="def sample_balls(population_size, red_count, black_count, sample_size):
+    import random
+    # Your sampling logic here
+    # Return list of indices to sample
+    return random.sample(range(population_size), sample_size)">def sample_balls(population_size, red_count, black_count, sample_size):
+    import random
+    # Random sampling: select random indices
+    return random.sample(range(population_size), sample_size)</textarea>
+                <div class="python-actions">
+                    <button id="test-python-btn" class="btn btn-test">Test Python Function</button>
+                    <span id="python-status" class="python-status"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics display -->
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Population</h3>
+                <div class="stat-info">
+                    <span>Red: <span id="pop-red">0</span></span>
+                    <span>Black: <span id="pop-black">0</span></span>
+                    <span>Total: <span id="pop-total">0</span></span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Sample</h3>
+                <div class="stat-info">
+                    <span>Red: <span id="sample-red">0</span></span>
+                    <span>Black: <span id="sample-black">0</span></span>
+                    <span>Total: <span id="sample-total">0</span></span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Accuracy</h3>
+                <div class="stat-info">
+                    <span id="accuracy">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Population display area -->
+        <div class="population-section collapsible-section">
+            <div class="section-header" id="population-header">
+                <h2>Population Visualization</h2>
+                <button class="collapse-btn" id="population-collapse-btn" title="Minimize/Maximize">
+                    <span class="collapse-icon">▼</span>
+                </button>
+            </div>
+            <div class="section-content" id="population-content">
+                <div id="population-visual-mode" class="visual-mode-indicator"></div>
+                <!-- For small populations: show individual balls -->
+                <div id="population-container" class="ball-container">
+                    <!-- Balls will be generated here by JavaScript for small populations -->
+                </div>
+                <!-- For large populations: show bar chart -->
+                <div id="population-chart" class="chart-container hidden">
+                <div class="chart-title">Population Distribution</div>
+                <div class="bar-chart">
+                    <div class="bar-group">
+                        <div class="bar-label">Red Balls</div>
+                        <div class="bar-wrapper">
+                            <div id="pop-red-bar" class="bar red-bar" style="width: 0%">
+                                <span class="bar-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bar-group">
+                        <div class="bar-label">Black Balls</div>
+                        <div class="bar-wrapper">
+                            <div id="pop-black-bar" class="bar black-bar" style="width: 0%">
+                                <span class="bar-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- Sample display area -->
+        <div class="sample-section">
+            <h2>Your Sample</h2>
+            <div id="sample-visual-mode" class="visual-mode-indicator"></div>
+            <!-- For small samples: show individual balls -->
+            <div id="sample-container" class="ball-container">
+                <!-- Sampled balls will appear here for small samples -->
+            </div>
+            <!-- For large samples: show bar chart -->
+            <div id="sample-chart" class="chart-container hidden">
+                <div class="chart-title">Sample Distribution</div>
+                <div class="bar-chart">
+                    <div class="bar-group">
+                        <div class="bar-label">Red Balls</div>
+                        <div class="bar-wrapper">
+                            <div id="sample-red-bar" class="bar red-bar" style="width: 0%">
+                                <span class="bar-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bar-group">
+                        <div class="bar-label">Black Balls</div>
+                        <div class="bar-wrapper">
+                            <div id="sample-black-bar" class="bar black-bar" style="width: 0%">
+                                <span class="bar-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Chart -->
+        <div class="comparison-section">
+            <h2>Population vs Sample Comparison</h2>
+            <div id="comparison-chart" class="comparison-chart-container">
+                <div class="comparison-bars">
+                    <div class="comparison-group">
+                        <div class="comparison-label">Population</div>
+                        <div class="comparison-bar-wrapper">
+                            <div id="comp-pop-red" class="comparison-bar red-bar" style="width: 0%"></div>
+                            <div id="comp-pop-black" class="comparison-bar black-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="comparison-group">
+                        <div class="comparison-label">Sample</div>
+                        <div class="comparison-bar-wrapper">
+                            <div id="comp-sample-red" class="comparison-bar red-bar" style="width: 0%"></div>
+                            <div id="comp-sample-black" class="comparison-bar black-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results/Feedback section -->
+        <div id="results" class="results hidden">
+            <h2>Analysis</h2>
+            <div id="results-content"></div>
+        </div>
+
+    </div>
+
+    <script src="sampling-script.js"></script>
+</body>
+</html>
+

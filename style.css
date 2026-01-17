@@ -1,0 +1,197 @@
+/* ============================================
+   RESET & BASE STYLES
+   ============================================ */
+
+/* This applies to ALL elements on the page. */
+* {
+    box-sizing: border-box; /* Makes width/height calculations easier. */
+    margin: 0;              /* Removes default outer spacing. */
+    padding: 0;             /* Removes default inner spacing. */
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    /* Sets a nice default font for the whole page. */
+}
+
+/* Styles for the whole page background and layout. */
+body {
+    background: linear-gradient(135deg, #141e30, #243b55);
+    /* A diagonal gradient background (dark blue-ish). */
+
+    height: 100vh; /* 100% of the viewport (screen) height. */
+
+    /* Centers the chat box horizontally and vertically. */
+    display: flex;
+    justify-content: center; /* center left-right */
+    align-items: center;     /* center top-bottom */
+}
+
+/* ============================================
+   MAIN CHAT BOX
+   ============================================ */
+
+/* Main chat box. */
+.chat-container {
+    background-color: #1f2933; /* Dark background for the box. */
+    width: 400px;              /* Fixed width on desktop. */
+    max-width: 95vw;           /* On small screens, never wider than 95% of the screen. */
+    height: 600px;             /* Fixed height. */
+
+    border-radius: 16px;       /* Rounded corners. */
+
+    display: flex;
+    flex-direction: column;    /* Stack children (header, window, input) vertically. */
+
+    overflow: hidden;          /* Hide anything that goes outside the box edges. */
+
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    /* Drop shadow under the box for a "floating" effect. */
+}
+
+/* ============================================
+   CHAT HEADER
+   ============================================ */
+
+/* Top bar (header) of the chat. */
+.chat-header {
+    background: #111827;          /* Very dark background. */
+    color: #e5e7eb;               /* Light text color. */
+    padding: 16px 20px;           /* Space inside the header. */
+    border-bottom: 1px solid #374151; /* Thin line at the bottom. */
+}
+
+.chat-header h2 {
+    font-size: 1.1rem; /* Slightly bigger text for the title. */
+}
+
+/* ============================================
+   CHAT WINDOW (Message Area)
+   ============================================ */
+
+/* The middle area where messages appear. */
+.chat-window {
+    flex: 1;     /* Take up all remaining vertical space between header and input area. */
+    padding: 16px;
+    overflow-y: auto; /* Add vertical scroll if messages get too many. */
+
+    background: radial-gradient(circle at top, #111827 0, #020617 55%);
+    /* A subtle gradient background for the chat area. */
+}
+
+/* ============================================
+   MESSAGE BUBBLES
+   ============================================ */
+
+/* Base style for each message bubble (both user and bot). */
+.message {
+    max-width: 80%;        /* Message bubbles will not be too wide. */
+    margin-bottom: 10px;   /* Space below each message. */
+    padding: 10px 12px;    /* Inner spacing for text. */
+    border-radius: 12px;   /* Rounded corners. */
+    font-size: 0.9rem;     /* Slightly smaller than normal text. */
+    line-height: 1.4;      /* Space between lines in the same message. */
+    animation: messageAppear 0.3s ease-out; /* Animation when message appears */
+}
+
+/* Animation when a new message appears */
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Extra styles for USER messages. */
+.message.user {
+    background-color: #2563eb; /* Blue bubble. */
+    color: white;              /* White text on blue. */
+    margin-left: auto;         /* Pushes the bubble to the right side. */
+    border-bottom-right-radius: 2px; /* A bit less rounded on one corner. */
+}
+
+/* Extra styles for BOT messages. */
+.message.bot {
+    background-color: #111827; /* Dark bubble. */
+    color: #e5e7eb;            /* Light grey text. */
+    margin-right: auto;        /* Pushes the bubble to the left side. */
+    border-bottom-left-radius: 2px;  /* A bit less rounded on one corner. */
+    border: 1px solid #1f2937; /* Thin border to make it stand out. */
+}
+
+/* ============================================
+   INPUT AREA
+   ============================================ */
+
+/* The bottom area that holds the input and button. */
+.chat-input-area {
+    display: flex;               /* Put input and button next to each other. */
+    padding: 10px;
+    background-color: #020617;   /* Dark background for input area. */
+    border-top: 1px solid #1f2937; /* Thin line above the input area. */
+    gap: 8px;                    /* Space between input and button. */
+}
+
+/* Text input where you type your message. */
+#user-input {
+    flex: 1;                 /* Take up all horizontal space except what button needs. */
+    padding: 10px 12px;
+    border-radius: 999px;    /* Very round edges, like a pill. */
+    border: 1px solid #4b5563;
+    background: #020617;     /* Dark background. */
+    color: #e5e7eb;          /* Light text. */
+    outline: none;           /* Remove default blue outline on click. */
+    font-size: 0.9rem;
+}
+
+/* When the input is focused (clicked in), change border color. */
+#user-input:focus {
+    border-color: #2563eb; /* Blue border when focused. */
+}
+
+/* The "Send" button. */
+.chat-input-area button {
+    padding: 0 16px;         /* Left-right padding (height comes from line height). */
+    border-radius: 999px;    /* Round button. */
+    border: none;            /* No border line. */
+    background-color: #2563eb; /* Blue background. */
+    color: #f9fafb;          /* Very light text. */
+    cursor: pointer;         /* Pointer mouse cursor on hover. */
+    transition: background-color 0.15s; /* Smooth color change when hovered. */
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Button style when mouse is on top of it. */
+.chat-input-area button:hover {
+    background-color: #1d4ed8; /* Slightly darker blue on hover. */
+}
+
+/* Button style when clicked. */
+.chat-input-area button:active {
+    transform: scale(0.98); /* Slightly shrink when clicked. */
+}
+
+/* ============================================
+   RESPONSIVE DESIGN (Mobile Friendly)
+   ============================================ */
+
+@media (max-width: 480px) {
+    .chat-container {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        max-width: 100%;
+    }
+    
+    .chat-header h2 {
+        font-size: 1rem;
+    }
+    
+    .message {
+        font-size: 0.85rem;
+        max-width: 85%;
+    }
+}
+

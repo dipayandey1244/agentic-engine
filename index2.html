@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Telling the browser this is an HTML5 document -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Chatbot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Everything inside <body> is what the user actually sees on the page -->
+    
+    <!-- 1) MAIN CHAT BOX
+         This <div> is the outer container for the whole chatbot UI.
+         We give it a class "chat-container" so CSS can style it like a chat window. -->
+    <div class="chat-container">
+        
+        <!-- 2) CHAT HEADER
+             This top section will show the title of our chatbot. -->
+        <div class="chat-header">
+            <h2>My Chatbot</h2>
+            <!-- <h2> is a heading element (like a title). -->
+        </div>
+
+        <!-- 3) CHAT WINDOW
+             This is where all chat messages (user and bot) will be displayed.
+             We give it:
+             - id="chat-window" so JavaScript can find it and add messages.
+             - class="chat-window" so CSS can style this area (scrolling, background, etc.). -->
+        <div id="chat-window" class="chat-window">
+            <!-- Messages will appear here (JavaScript will create them and insert them). -->
+        </div>
+
+        <!-- 4) INPUT AREA (FORM)
+             This <form> wraps the text box and the "Send" button.
+             When the form is submitted (Enter key or click button), JavaScript will run. -->
+        <form id="chat-form" class="chat-input-area">
+            <!-- The text box where the user types their message. -->
+            <input
+                type="text"              <!-- It's a one-line text input. -->
+                id="user-input"          <!-- JavaScript will use this id to read what you typed. -->
+                placeholder="Type your message..."  <!-- Grey hint text before you type. -->
+                autocomplete="off"       <!-- Turn off browser's autocomplete suggestions. -->
+            />
+
+            <!-- The button the user clicks to send the message.
+                 type="submit" means: when clicked, it submits the form. -->
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <!-- 5) JAVASCRIPT CONNECTION
+         This line loads our "script.js" file.
+         That file will contain the BRAIN and BEHAVIOR of the chatbot:
+         - listen to the form submit
+         - read the user message
+         - decide on a bot reply
+         - create message bubbles and add them to #chat-window -->
+    <script src="script.js"></script>
+</body>
+</html>
